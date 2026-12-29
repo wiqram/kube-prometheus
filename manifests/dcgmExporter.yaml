@@ -127,7 +127,9 @@ spec:
             cpu: 50m
             memory: 128Mi
           limits:
-            memory: 512Mi
+            # 512Mi until 2026-12-29: it had crept to 509Mi. If it fills 1Gi too it is a leak:
+            # find it, do not raise this again (design authority ruling 100qd).
+            memory: 1Gi
         volumeMounts:
         - name: pod-gpu-resources
           mountPath: /var/lib/kubelet/pod-resources
