@@ -29,6 +29,8 @@ tests:
     values: '5x80'
   - series: 'kube_pod_info{namespace="n1",pod="p",node="n"}'
     values: '1x80'
+  - series: 'kubelet_running_pods{job="kubelet"}'
+    values: '3x80'
   promql_expr_test:
   - expr: sum by (namespace, pod, container, image) (container_memory_working_set_bytes{container!=""})
     eval_time: 20m
@@ -53,3 +55,56 @@ tests:
   - expr: count by (container, alertstate) (ALERTS{alertname="CPUThrottlingHigh"})
     eval_time: 30m
     exp_samples: [{labels: '{container="hot",alertstate="firing"}', value: 1}]
+# names lost (kube-state-metrics or the ID format gone) while pods run: the guard fires
+- interval: 30s
+  input_series:
+  - series: 'kubelet_running_pods{job="kubelet"}'
+    values: '70x80'
+  - series: 'container_memory_working_set_bytes{job="kubelet",metrics_path="/metrics/cadvisor",container="",id="/x/docker-aa.scope"}'
+    values: '1x80'
+  promql_expr_test:
+  - {expr: 'count(ALERTS{alertname="ContainerNamesMissing",alertstate="firing"})', eval_time: 10m, exp_samples: []}
+  - {expr: 'count(ALERTS{alertname="ContainerNamesMissing",alertstate="firing"})', eval_time: 20m, exp_samples: [{labels: '{}', value: 1}]}
+# names present: silent
+- interval: 30s
+  input_series:
+  - series: 'kubelet_running_pods{job="kubelet"}'
+    values: '11x80'
+  - series: 'container_memory_working_set_bytes{job="kubelet",metrics_path="/metrics/cadvisor",container="",id="/x/docker-a0.scope"}'
+    values: '1x80'
+  - series: 'container_cpu_cfs_throttled_periods_total{job="kubelet",metrics_path="/metrics/cadvisor",container="",id="/x/docker-a0.scope"}'
+    values: '1x80'
+  - series: 'kube_pod_container_info{namespace="n",pod="p0",container="c",image="i",container_id="docker://a0"}'
+    values: '1x80'
+  - series: 'container_memory_working_set_bytes{job="kubelet",metrics_path="/metrics/cadvisor",container="",id="/x/docker-a1.scope"}'
+    values: '1x80'
+  - series: 'container_cpu_cfs_throttled_periods_total{job="kubelet",metrics_path="/metrics/cadvisor",container="",id="/x/docker-a1.scope"}'
+    values: '1x80'
+  - series: 'kube_pod_container_info{namespace="n",pod="p1",container="c",image="i",container_id="docker://a1"}'
+    values: '1x80'
+  - series: 'container_memory_working_set_bytes{job="kubelet",metrics_path="/metrics/cadvisor",container="",id="/x/docker-a2.scope"}'
+    values: '1x80'
+  - series: 'container_cpu_cfs_throttled_periods_total{job="kubelet",metrics_path="/metrics/cadvisor",container="",id="/x/docker-a2.scope"}'
+    values: '1x80'
+  - series: 'kube_pod_container_info{namespace="n",pod="p2",container="c",image="i",container_id="docker://a2"}'
+    values: '1x80'
+  - series: 'container_memory_working_set_bytes{job="kubelet",metrics_path="/metrics/cadvisor",container="",id="/x/docker-a3.scope"}'
+    values: '1x80'
+  - series: 'container_cpu_cfs_throttled_periods_total{job="kubelet",metrics_path="/metrics/cadvisor",container="",id="/x/docker-a3.scope"}'
+    values: '1x80'
+  - series: 'kube_pod_container_info{namespace="n",pod="p3",container="c",image="i",container_id="docker://a3"}'
+    values: '1x80'
+  - series: 'container_memory_working_set_bytes{job="kubelet",metrics_path="/metrics/cadvisor",container="",id="/x/docker-a4.scope"}'
+    values: '1x80'
+  - series: 'container_cpu_cfs_throttled_periods_total{job="kubelet",metrics_path="/metrics/cadvisor",container="",id="/x/docker-a4.scope"}'
+    values: '1x80'
+  - series: 'kube_pod_container_info{namespace="n",pod="p4",container="c",image="i",container_id="docker://a4"}'
+    values: '1x80'
+  - series: 'container_memory_working_set_bytes{job="kubelet",metrics_path="/metrics/cadvisor",container="",id="/x/docker-a5.scope"}'
+    values: '1x80'
+  - series: 'container_cpu_cfs_throttled_periods_total{job="kubelet",metrics_path="/metrics/cadvisor",container="",id="/x/docker-a5.scope"}'
+    values: '1x80'
+  - series: 'kube_pod_container_info{namespace="n",pod="p5",container="c",image="i",container_id="docker://a5"}'
+    values: '1x80'
+  promql_expr_test:
+  - {expr: 'count(ALERTS{alertname="ContainerNamesMissing"})', eval_time: 30m, exp_samples: []}

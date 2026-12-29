@@ -87,3 +87,22 @@ spec:
         label_replace(container_fs_writes_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", container="", id=~".*/docker-[0-9a-f]+[.]scope"}, "container_id", "docker://$1", "id", ".*/docker-([0-9a-f]+)[.]scope")
         * on (container_id) group_left (namespace, pod, container, image)
         max by (container_id, namespace, pod, container, image) (kube_pod_container_info{container_id!=""})
+  - name: container-names-guard
+    rules:
+    # If a kubelet, docker or kube-state-metrics change breaks the join, everything above goes empty without
+    # an error. kubelet_running_pods is independent of the join and of kube-state-metrics.
+    - alert: ContainerNamesMissing
+      annotations:
+        summary: Container metrics have lost their names.
+        description: Prometheus has almost no named container metrics although pods are running, so CPUThrottlingHigh
+          and every rule or dashboard filtering on container is blind. See manifests/containerNames-prometheusRule.yaml.
+      expr: |
+        sum(kubelet_running_pods) > 10
+        and (
+          (count(container_memory_working_set_bytes{container!=""}) or vector(0)) < 0.5 * sum(kubelet_running_pods)
+          or
+          (count(container_cpu_cfs_throttled_periods_total{container!=""}) or vector(0)) == 0
+        )
+      for: 15m
+      labels:
+        severity: warning
