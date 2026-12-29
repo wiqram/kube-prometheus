@@ -1,0 +1,55 @@
+rule_files: [containerNames.yaml, kubernetesControlPlane.yaml]
+evaluation_interval: 30s
+tests:
+- interval: 30s
+  input_series:
+  - series: 'container_cpu_cfs_periods_total{job="kubelet",metrics_path="/metrics/cadvisor",instance="n",container="",namespace="",pod="",image="",id="/kubepods.slice/x/docker-aa.scope"}'
+    values: '0+30x80'
+  - series: 'container_cpu_cfs_throttled_periods_total{job="kubelet",metrics_path="/metrics/cadvisor",instance="n",container="",namespace="",pod="",image="",id="/kubepods.slice/x/docker-aa.scope"}'
+    values: '0+15x80'
+  - series: 'container_memory_working_set_bytes{job="kubelet",metrics_path="/metrics/cadvisor",instance="n",container="",namespace="",pod="",image="",id="/kubepods.slice/x/docker-aa.scope"}'
+    values: '100x80'
+  - series: 'container_cpu_usage_seconds_total{job="kubelet",metrics_path="/metrics/cadvisor",instance="n",container="",namespace="",pod="",image="",id="/kubepods.slice/x/docker-aa.scope"}'
+    values: '0+3x80'
+  - series: 'kube_pod_container_info{namespace="n1",pod="p",container="hot",image="img",container_id="docker://aa"}'
+    values: '1x80'
+  - series: 'container_cpu_cfs_periods_total{job="kubelet",metrics_path="/metrics/cadvisor",instance="n",container="",namespace="",pod="",image="",id="/kubepods.slice/x/docker-bb.scope"}'
+    values: '0+30x80'
+  - series: 'container_cpu_cfs_throttled_periods_total{job="kubelet",metrics_path="/metrics/cadvisor",instance="n",container="",namespace="",pod="",image="",id="/kubepods.slice/x/docker-bb.scope"}'
+    values: '0+3x80'
+  - series: 'container_memory_working_set_bytes{job="kubelet",metrics_path="/metrics/cadvisor",instance="n",container="",namespace="",pod="",image="",id="/kubepods.slice/x/docker-bb.scope"}'
+    values: '100x80'
+  - series: 'container_cpu_usage_seconds_total{job="kubelet",metrics_path="/metrics/cadvisor",instance="n",container="",namespace="",pod="",image="",id="/kubepods.slice/x/docker-bb.scope"}'
+    values: '0+3x80'
+  - series: 'kube_pod_container_info{namespace="n1",pod="p",container="calm",image="img",container_id="docker://bb"}'
+    values: '1x80'
+  - series: 'container_memory_working_set_bytes{job="kubelet",metrics_path="/metrics/cadvisor",instance="n",container="",namespace="n1",pod="p",id="/kubepods.slice/x.slice"}'
+    values: '200x80'
+  - series: 'container_memory_working_set_bytes{job="kubelet",metrics_path="/metrics/cadvisor",instance="n",container="",namespace="",pod="",image="",id="/kubepods.slice/x/docker-cc.scope"}'
+    values: '5x80'
+  - series: 'kube_pod_info{namespace="n1",pod="p",node="n"}'
+    values: '1x80'
+  promql_expr_test:
+  - expr: sum by (namespace, pod, container, image) (container_memory_working_set_bytes{container!=""})
+    eval_time: 20m
+    exp_samples:
+    - {labels: '{namespace="n1",pod="p",container="hot",image="img"}', value: 100}
+    - {labels: '{namespace="n1",pod="p",container="calm",image="img"}', value: 100}
+  - expr: sum(container_memory_working_set_bytes{namespace="n1",container=""})   # pod total, not doubled
+    eval_time: 20m
+    exp_samples: [{labels: '{}', value: 200}]
+  - expr: count(container_memory_working_set_bytes{container!=""})                # no feedback loop
+    eval_time: 35m
+    exp_samples: [{labels: '{}', value: 2}]
+  - expr: count(node_namespace_pod_container:container_memory_working_set_bytes)
+    eval_time: 20m
+    exp_samples: [{labels: '{}', value: 2}]
+  - expr: count(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m)
+    eval_time: 20m
+    exp_samples: [{labels: '{}', value: 2}]
+  - expr: count by (container, alertstate) (ALERTS{alertname="CPUThrottlingHigh"})
+    eval_time: 10m
+    exp_samples: [{labels: '{container="hot",alertstate="pending"}', value: 1}]
+  - expr: count by (container, alertstate) (ALERTS{alertname="CPUThrottlingHigh"})
+    eval_time: 30m
+    exp_samples: [{labels: '{container="hot",alertstate="firing"}', value: 1}]

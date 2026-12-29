@@ -63,7 +63,7 @@ spec:
           name: https-main
         resources:
           limits:
-            cpu: 40m
+            cpu: 100m   # 40m throttled it a third of the time (2026-12-29)
             memory: 40Mi
           requests:
             cpu: 20m

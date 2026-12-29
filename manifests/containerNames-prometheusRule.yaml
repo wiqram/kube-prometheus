@@ -1,0 +1,89 @@
+# ── LOCAL ADDITION, not upstream (2026-12-29): gives per-container metrics their names back ──
+# WHY: the kubelet's built-in cAdvisor cannot read docker's labels through cri-dockerd, so it publishes
+# container series with EMPTY namespace/pod/container/image (raw /metrics/cadvisor shows it; pod-level
+# series are fine). Every rule, alert and dashboard that filters on container!="" or image!="" was
+# silently empty: CPUThrottlingHigh could never fire, six recording rules had no data.
+# HOW: the series do carry the docker container ID (label `id`), and kube-state-metrics publishes
+# ID -> name (kube_pod_container_info). Each rule below joins the two and records the SAME metric name with
+# the names filled in, so upstream and app rules work unmodified. `container=""` on the input keeps a
+# rule from reading its own output.
+# CONSEQUENCE: as on a normal cluster, a pod now has a pod-level series AND one per container. A query that
+# sums without a filter counts double: use container!="" (containers) or container="" (pod totals).
+# NOT USED: a standalone cAdvisor (needs the docker socket = root on the node), or
+# relabelling (cannot look anything up). Test: tests/container-names/run.sh
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  labels:
+    app.kubernetes.io/component: container-names
+    app.kubernetes.io/name: container-names
+    app.kubernetes.io/part-of: kube-prometheus
+    prometheus: k8s
+    role: alert-rules
+  name: container-names-rules
+  namespace: monitoring
+spec:
+  groups:
+  - name: container-names
+    interval: 30s
+    rules:
+    - record: container_cpu_usage_seconds_total
+      expr: |
+        label_replace(container_cpu_usage_seconds_total{job="kubelet", metrics_path="/metrics/cadvisor", container="", id=~".*/docker-[0-9a-f]+[.]scope"}, "container_id", "docker://$1", "id", ".*/docker-([0-9a-f]+)[.]scope")
+        * on (container_id) group_left (namespace, pod, container, image)
+        max by (container_id, namespace, pod, container, image) (kube_pod_container_info{container_id!=""})
+    - record: container_cpu_cfs_periods_total
+      expr: |
+        label_replace(container_cpu_cfs_periods_total{job="kubelet", metrics_path="/metrics/cadvisor", container="", id=~".*/docker-[0-9a-f]+[.]scope"}, "container_id", "docker://$1", "id", ".*/docker-([0-9a-f]+)[.]scope")
+        * on (container_id) group_left (namespace, pod, container, image)
+        max by (container_id, namespace, pod, container, image) (kube_pod_container_info{container_id!=""})
+    - record: container_cpu_cfs_throttled_periods_total
+      expr: |
+        label_replace(container_cpu_cfs_throttled_periods_total{job="kubelet", metrics_path="/metrics/cadvisor", container="", id=~".*/docker-[0-9a-f]+[.]scope"}, "container_id", "docker://$1", "id", ".*/docker-([0-9a-f]+)[.]scope")
+        * on (container_id) group_left (namespace, pod, container, image)
+        max by (container_id, namespace, pod, container, image) (kube_pod_container_info{container_id!=""})
+    - record: container_memory_working_set_bytes
+      expr: |
+        label_replace(container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", container="", id=~".*/docker-[0-9a-f]+[.]scope"}, "container_id", "docker://$1", "id", ".*/docker-([0-9a-f]+)[.]scope")
+        * on (container_id) group_left (namespace, pod, container, image)
+        max by (container_id, namespace, pod, container, image) (kube_pod_container_info{container_id!=""})
+    - record: container_memory_rss
+      expr: |
+        label_replace(container_memory_rss{job="kubelet", metrics_path="/metrics/cadvisor", container="", id=~".*/docker-[0-9a-f]+[.]scope"}, "container_id", "docker://$1", "id", ".*/docker-([0-9a-f]+)[.]scope")
+        * on (container_id) group_left (namespace, pod, container, image)
+        max by (container_id, namespace, pod, container, image) (kube_pod_container_info{container_id!=""})
+    - record: container_memory_cache
+      expr: |
+        label_replace(container_memory_cache{job="kubelet", metrics_path="/metrics/cadvisor", container="", id=~".*/docker-[0-9a-f]+[.]scope"}, "container_id", "docker://$1", "id", ".*/docker-([0-9a-f]+)[.]scope")
+        * on (container_id) group_left (namespace, pod, container, image)
+        max by (container_id, namespace, pod, container, image) (kube_pod_container_info{container_id!=""})
+    - record: container_memory_swap
+      expr: |
+        label_replace(container_memory_swap{job="kubelet", metrics_path="/metrics/cadvisor", container="", id=~".*/docker-[0-9a-f]+[.]scope"}, "container_id", "docker://$1", "id", ".*/docker-([0-9a-f]+)[.]scope")
+        * on (container_id) group_left (namespace, pod, container, image)
+        max by (container_id, namespace, pod, container, image) (kube_pod_container_info{container_id!=""})
+    - record: container_oom_events_total
+      expr: |
+        label_replace(container_oom_events_total{job="kubelet", metrics_path="/metrics/cadvisor", container="", id=~".*/docker-[0-9a-f]+[.]scope"}, "container_id", "docker://$1", "id", ".*/docker-([0-9a-f]+)[.]scope")
+        * on (container_id) group_left (namespace, pod, container, image)
+        max by (container_id, namespace, pod, container, image) (kube_pod_container_info{container_id!=""})
+    - record: container_fs_reads_total
+      expr: |
+        label_replace(container_fs_reads_total{job="kubelet", metrics_path="/metrics/cadvisor", container="", id=~".*/docker-[0-9a-f]+[.]scope"}, "container_id", "docker://$1", "id", ".*/docker-([0-9a-f]+)[.]scope")
+        * on (container_id) group_left (namespace, pod, container, image)
+        max by (container_id, namespace, pod, container, image) (kube_pod_container_info{container_id!=""})
+    - record: container_fs_writes_total
+      expr: |
+        label_replace(container_fs_writes_total{job="kubelet", metrics_path="/metrics/cadvisor", container="", id=~".*/docker-[0-9a-f]+[.]scope"}, "container_id", "docker://$1", "id", ".*/docker-([0-9a-f]+)[.]scope")
+        * on (container_id) group_left (namespace, pod, container, image)
+        max by (container_id, namespace, pod, container, image) (kube_pod_container_info{container_id!=""})
+    - record: container_fs_reads_bytes_total
+      expr: |
+        label_replace(container_fs_reads_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", container="", id=~".*/docker-[0-9a-f]+[.]scope"}, "container_id", "docker://$1", "id", ".*/docker-([0-9a-f]+)[.]scope")
+        * on (container_id) group_left (namespace, pod, container, image)
+        max by (container_id, namespace, pod, container, image) (kube_pod_container_info{container_id!=""})
+    - record: container_fs_writes_bytes_total
+      expr: |
+        label_replace(container_fs_writes_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", container="", id=~".*/docker-[0-9a-f]+[.]scope"}, "container_id", "docker://$1", "id", ".*/docker-([0-9a-f]+)[.]scope")
+        * on (container_id) group_left (namespace, pod, container, image)
+        max by (container_id, namespace, pod, container, image) (kube_pod_container_info{container_id!=""})

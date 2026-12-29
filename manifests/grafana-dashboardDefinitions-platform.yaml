@@ -382,7 +382,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "sum(increase(container_oom_events_total{namespace=\"yolo\"}[1h])) or vector(0)",
+                          "expr": "sum(increase(container_oom_events_total{container=\"\",namespace=\"yolo\"}[1h])) or vector(0)",
                           "intervalFactor": 2
                       }
                   ],
@@ -443,7 +443,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "topk(10, sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"yolo\"}[5m])))",
+                          "expr": "topk(10, sum by (pod) (rate(container_cpu_usage_seconds_total{container=\"\",namespace=\"yolo\"}[5m])))",
                           "intervalFactor": 2,
                           "legendFormat": "{{pod}}"
                       }
@@ -493,7 +493,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "topk(10, sum by (pod) (container_memory_working_set_bytes{namespace=\"yolo\"}))",
+                          "expr": "topk(10, sum by (pod) (container_memory_working_set_bytes{container=\"\",namespace=\"yolo\"}))",
                           "intervalFactor": 2,
                           "legendFormat": "{{pod}}"
                       }
@@ -543,7 +543,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "100 * sum by (pod) (container_memory_working_set_bytes{namespace=\"yolo\"}) / clamp_min(sum by (pod) (container_spec_memory_limit_bytes{namespace=\"yolo\"} > 0), 1)",
+                          "expr": "100 * sum by (pod) (container_memory_working_set_bytes{container=\"\",namespace=\"yolo\"}) / clamp_min(sum by (pod) (container_spec_memory_limit_bytes{namespace=\"yolo\"} > 0), 1)",
                           "intervalFactor": 2,
                           "legendFormat": "{{pod}}"
                       }
@@ -593,7 +593,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "100 * sum by (pod) (rate(container_cpu_cfs_throttled_periods_total{namespace=\"yolo\"}[5m])) / clamp_min(sum by (pod) (rate(container_cpu_cfs_periods_total{namespace=\"yolo\"}[5m])), 1)",
+                          "expr": "100 * sum by (pod) (rate(container_cpu_cfs_throttled_periods_total{container=\"\",namespace=\"yolo\"}[5m])) / clamp_min(sum by (pod) (rate(container_cpu_cfs_periods_total{container=\"\",namespace=\"yolo\"}[5m])), 1)",
                           "intervalFactor": 2,
                           "legendFormat": "{{pod}}"
                       }
@@ -643,7 +643,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"yolo\"}[5m]))",
+                          "expr": "sum(rate(container_cpu_usage_seconds_total{container=\"\",namespace=\"yolo\"}[5m]))",
                           "intervalFactor": 2,
                           "legendFormat": "used"
                       },
@@ -702,7 +702,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "sum(container_memory_working_set_bytes{namespace=\"yolo\"})",
+                          "expr": "sum(container_memory_working_set_bytes{container=\"\",namespace=\"yolo\"})",
                           "intervalFactor": 2,
                           "legendFormat": "used"
                       },
@@ -761,7 +761,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "sum by (pod) (rate(container_fs_writes_bytes_total{namespace=\"yolo\"}[5m]))",
+                          "expr": "sum by (pod) (rate(container_fs_writes_bytes_total{container=\"\",namespace=\"yolo\"}[5m]))",
                           "intervalFactor": 2,
                           "legendFormat": "{{pod}}"
                       }
@@ -810,7 +810,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "sum by (pod) (rate(container_fs_reads_bytes_total{namespace=\"yolo\"}[5m]))",
+                          "expr": "sum by (pod) (rate(container_fs_reads_bytes_total{container=\"\",namespace=\"yolo\"}[5m]))",
                           "intervalFactor": 2,
                           "legendFormat": "{{pod}}"
                       }
@@ -2114,7 +2114,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "sum(increase(container_oom_events_total{namespace=\"ollama\"}[1h])) or vector(0)",
+                          "expr": "sum(increase(container_oom_events_total{container=\"\",namespace=\"ollama\"}[1h])) or vector(0)",
                           "intervalFactor": 2
                       }
                   ],
@@ -2175,7 +2175,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "topk(10, sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"ollama\"}[5m])))",
+                          "expr": "topk(10, sum by (pod) (rate(container_cpu_usage_seconds_total{container=\"\",namespace=\"ollama\"}[5m])))",
                           "intervalFactor": 2,
                           "legendFormat": "{{pod}}"
                       }
@@ -2225,7 +2225,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "topk(10, sum by (pod) (container_memory_working_set_bytes{namespace=\"ollama\"}))",
+                          "expr": "topk(10, sum by (pod) (container_memory_working_set_bytes{container=\"\",namespace=\"ollama\"}))",
                           "intervalFactor": 2,
                           "legendFormat": "{{pod}}"
                       }
@@ -2275,7 +2275,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "100 * sum by (pod) (container_memory_working_set_bytes{namespace=\"ollama\"}) / clamp_min(sum by (pod) (container_spec_memory_limit_bytes{namespace=\"ollama\"} > 0), 1)",
+                          "expr": "100 * sum by (pod) (container_memory_working_set_bytes{container=\"\",namespace=\"ollama\"}) / clamp_min(sum by (pod) (container_spec_memory_limit_bytes{namespace=\"ollama\"} > 0), 1)",
                           "intervalFactor": 2,
                           "legendFormat": "{{pod}}"
                       }
@@ -2325,7 +2325,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "100 * sum by (pod) (rate(container_cpu_cfs_throttled_periods_total{namespace=\"ollama\"}[5m])) / clamp_min(sum by (pod) (rate(container_cpu_cfs_periods_total{namespace=\"ollama\"}[5m])), 1)",
+                          "expr": "100 * sum by (pod) (rate(container_cpu_cfs_throttled_periods_total{container=\"\",namespace=\"ollama\"}[5m])) / clamp_min(sum by (pod) (rate(container_cpu_cfs_periods_total{container=\"\",namespace=\"ollama\"}[5m])), 1)",
                           "intervalFactor": 2,
                           "legendFormat": "{{pod}}"
                       }
@@ -2375,7 +2375,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"ollama\"}[5m]))",
+                          "expr": "sum(rate(container_cpu_usage_seconds_total{container=\"\",namespace=\"ollama\"}[5m]))",
                           "intervalFactor": 2,
                           "legendFormat": "used"
                       },
@@ -2434,7 +2434,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "sum(container_memory_working_set_bytes{namespace=\"ollama\"})",
+                          "expr": "sum(container_memory_working_set_bytes{container=\"\",namespace=\"ollama\"})",
                           "intervalFactor": 2,
                           "legendFormat": "used"
                       },
@@ -2493,7 +2493,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "sum by (pod) (rate(container_fs_writes_bytes_total{namespace=\"ollama\"}[5m]))",
+                          "expr": "sum by (pod) (rate(container_fs_writes_bytes_total{container=\"\",namespace=\"ollama\"}[5m]))",
                           "intervalFactor": 2,
                           "legendFormat": "{{pod}}"
                       }
@@ -2542,7 +2542,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "sum by (pod) (rate(container_fs_reads_bytes_total{namespace=\"ollama\"}[5m]))",
+                          "expr": "sum by (pod) (rate(container_fs_reads_bytes_total{container=\"\",namespace=\"ollama\"}[5m]))",
                           "intervalFactor": 2,
                           "legendFormat": "{{pod}}"
                       }
@@ -7947,7 +7947,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "topk(10, sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{namespace!=\"\"}[5m])))",
+                          "expr": "topk(10, sum by (namespace, pod) (rate(container_cpu_usage_seconds_total{container=\"\",namespace!=\"\"}[5m])))",
                           "intervalFactor": 2,
                           "legendFormat": "{{namespace}}/{{pod}}"
                       }
@@ -8041,7 +8041,7 @@ items:
                               "type": "prometheus",
                               "uid": "$datasource"
                           },
-                          "expr": "topk(10, sum by (namespace, pod) (container_memory_working_set_bytes{namespace!=\"\"}))",
+                          "expr": "topk(10, sum by (namespace, pod) (container_memory_working_set_bytes{container=\"\",namespace!=\"\"}))",
                           "intervalFactor": 2,
                           "legendFormat": "{{namespace}}/{{pod}}"
                       }

@@ -29,6 +29,7 @@ spec:
       containers:
       - args:
         - --kubelet-service=kube-system/kubelet
+        - --config-reloader-cpu-limit=50m   # default 10m throttled it ~40% of the time (2026-12-29)
         - --prometheus-config-reloader=quay.io/prometheus-operator/prometheus-config-reloader:v0.94.1
         - --watch-referenced-objects-in-all-namespaces=true
         - --disable-unmanaged-prometheus-configuration=true
