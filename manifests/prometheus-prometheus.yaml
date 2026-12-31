@@ -71,7 +71,8 @@ spec:
       cpu: 100m
       memory: 400Mi
     limits:
-      memory: 1Gi
+      # 2026-12-31: was 1Gi, the 30-day peak was 907Mi. If it climbs again with the same work, look for a leak.
+      memory: 2Gi
   ruleNamespaceSelector: {}
   ruleSelector: {}
   scrapeConfigNamespaceSelector: {}
